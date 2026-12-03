@@ -1,9 +1,36 @@
 <!doctype html>
 <html lang="en">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>J. Schwarz</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>root</title>
+  <style>
+    body { margin: 16px 20px; font: 12px/1.7 Arial, sans-serif; color: #111; background: #fff; }
+    h1 { margin: 0; font: inherit; font-weight: bold; }
+    .tree, .tree ul { margin: 0 0 0 5px; padding: 0; list-style: none; }
+    .tree li { position: relative; padding-left: 16px; }
+    .tree li::before, .tree li::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      pointer-events: none;
+    }
+    .tree li::before { top: 0; bottom: 0; border-left: 1px solid #777; }
+    .tree li:last-child::before { bottom: auto; height: .85em; }
+    .tree li::after { top: .85em; width: 11px; border-top: 1px solid #777; }
+    a:focus-visible { outline: 1px solid currentColor; outline-offset: 2px; }
+  </style>
 </head>
-<body></body>
+<body>
+  <main>
+    <h1>root</h1>
+    <ul class="tree" role="list">
+      <li>slides
+        <ul role="list">
+          <li><a href="cptr.html">cptr.html</a></li>
+        </ul>
+      </li>
+    </ul>
+  </main>
+</body>
 </html>
