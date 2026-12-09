@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Whiplash · Who Are We Playing For?</title>
+  <meta name="description" content="A six-slide presentation on Whiplash.">
+  <style>
+    @font-face {
+      font-family: Tinos; font-style: normal; font-weight: 400; font-display: swap;
+      src: url("tinos-regular.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: Tinos; font-style: italic; font-weight: 400; font-display: swap;
+      src: url("tinos-italic.woff2") format("woff2");
+    }
+    :root { --rail: clamp(36px, 4.5vw, 66px); }
+    * { box-sizing: border-box; }
+    body {
+      display: grid; grid-template-columns: var(--rail) minmax(0,1fr) var(--rail);
+      grid-template-rows: 100vh; grid-template-rows: 100svh; margin: 0;
+      color: #111; background: #fff;
+    }
+    #slides {
+      grid-area: 1 / 2; place-self: center; position: relative; container-type: inline-size;
+      width: min(100%, 177.77778vh); width: min(100%, 177.77778svh); aspect-ratio: 16 / 9;
+      font-family: Tinos, 'Times New Roman', serif;
+    }
+    [hidden] { display: none !important; }
+    .slide { position: absolute; inset: 0; background: #fff; overflow: hidden; }
+    .shape { position: absolute; }
+    .still { object-fit: fill; }
+    .text { display: flex; flex-direction: column; }
+    .line { white-space: pre; line-height: 1.15; }
+    .turn {
+      grid-row: 1; display: grid; place-self: center; place-items: center;
+      width: clamp(30px, 3.45vw, 47px); height: clamp(38px, 3.45vw, 47px);
+      padding: 0; border: 1px solid #767676; border-radius: 5px; background: #fff;
+      color: #353535; cursor: pointer;
+    }
+    #previous { grid-column: 1; }
+    #next { grid-column: 3; }
+    .turn::before { width: 0; height: 0; border-block: 7px solid transparent; content: ""; }
+    #previous::before { border-right: 10px solid currentColor; }
+    #next::before { border-left: 10px solid currentColor; }
+    .turn:hover:not(:disabled) { background: #f0f0f0; }
+    .turn:focus-visible { outline: 2px solid #353535; outline-offset: 2px; }
+    .turn:disabled { opacity: .35; cursor: default; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; overflow: hidden;
+      clip-path: inset(50%); white-space: nowrap;
+    }
+    @media (pointer: coarse) { .turn { min-width: 36px; min-height: 44px; } }
+    @media print {
+      @page { size: 13.333333in 7.5in; margin: 0; }
+      body, #slides { display: block; width: 13.333333in; }
+      #slides { height: auto; }
+      #slides .slide {
+        display: block !important; position: relative; width: 100%; aspect-ratio: 16 / 9;
+        break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact;
+      }
+      .slide:not(:last-child) { break-after: page; }
+      .turn, .sr-only { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <button class="turn" id="previous" type="button" title="上一页" aria-label="上一页" aria-controls="slides" disabled></button>
+  <main id="slides" aria-label="Whiplash presentation">
+<section class="slide" aria-label="Who Are We Playing For?" data-page="1">
+  <div class="shape text" style="left:5.078125%;top:39.861097%;width:41.015625%;height:25.925926%;justify-content:start"><div class="line" style="text-align:left;font-size:5.572917cqw"><span style="font-size:5.572917cqw;color:#111111">Who Are We</span></div><div class="line" style="text-align:left;font-size:5.572917cqw"><span style="font-size:5.572917cqw;color:#111111">Playing For?</span></div></div>
+  <img class="shape still" style="left:48.125%;top:22.222222%;width:46.875%;height:55.555556%" src="still-1.jpg" alt="Andrew Neiman at the drums in Whiplash" decoding="async">
+</section>
+<section class="slide" aria-label="After Damien Chazelle" data-page="2" hidden>
+  <div class="shape" style="left:12.109375%;top:34.166667%;width:0.1875%;height:23.333333%;background:#A1A1A1" aria-hidden="true"></div>
+  <div class="shape text" style="left:14.375%;top:34.583333%;width:74.140625%;height:17.222222%;justify-content:start"><div class="line" style="text-align:left;font-size:3.854167cqw"><em style="font-size:3.854167cqw;color:#555555;font-style:italic">If cruel methods truly create a genius,</em></div><div class="line" style="text-align:left;font-size:3.854167cqw"><em style="font-size:3.854167cqw;color:#555555;font-style:italic">can that result justify the harm done?</em></div></div>
+  <div class="shape text" style="left:47.109375%;top:54.861111%;width:41.25%;height:5.416667%;justify-content:start"><div class="line" style="text-align:right;font-size:1.875cqw"><span style="font-size:1.875cqw;color:#4E4E4E">After Damien Chazelle</span></div></div>
+</section>
+<section class="slide" aria-label="Terence Fletcher" data-page="3" hidden>
+  <div class="shape text" style="left:66.40625%;top:7.083333%;width:28.515625%;height:3.194444%;justify-content:start"><div class="line" style="text-align:right;font-size:1.25cqw"><em style="font-size:1.25cqw;color:#5C5C5C;font-style:italic">Who Are We Playing For?</em></div></div>
+  <img class="shape still" style="left:5.081324%;top:21.111111%;width:39.446719%;height:53.472222%" src="still-3.jpg" alt="Terence Fletcher in Whiplash" decoding="async">
+  <div class="shape text" style="left:5.078125%;top:77.083333%;width:39.84375%;height:6.25%;justify-content:start"><div class="line" style="text-align:left;font-size:2.916667cqw"><span style="font-size:2.916667cqw;color:#111111">Terence Fletcher</span></div></div>
+  <div class="shape text" style="left:51.640625%;top:21.111111%;width:43.28125%;height:4.583333%;justify-content:start"><div class="line" style="text-align:left;font-size:1.927083cqw"><span style="font-size:1.927083cqw;color:#111111">Conflict</span></div></div>
+  <div class="shape" style="left:51.640625%;top:26.388889%;width:43.28125%;height:0.138889%;background:#ABABAB" aria-hidden="true"></div>
+  <div class="shape text" style="left:54.765625%;top:31.527778%;width:36.796875%;height:9.444444%;outline:0.078125cqw solid #939393;outline-offset:-0.039062cqw;justify-content:center"><div class="line" style="text-align:center;font-size:2.604167cqw"><span style="font-size:2.604167cqw;color:#111111">Control Andrew</span></div></div>
+  <svg class="shape" style="left:72.34375%;top:42.222222%;width:1.5625%;height:4.444444%" viewBox="0 0 15 24" aria-hidden="true"><path d="M7.5 1.5 L7.5 22.5 M3 18 L7.5 22.5 L12 18 M3 6 L7.5 1.5 L12 6" fill="none" stroke="#444444" stroke-width="1.12504"/></svg>
+  <div class="shape text" style="left:54.765625%;top:48.888889%;width:36.796875%;height:14.305556%;outline:0.078125cqw solid #939393;outline-offset:-0.039062cqw;justify-content:center"><div class="line" style="text-align:center;font-size:2.604167cqw"><span style="font-size:2.604167cqw;color:#111111">See him break free</span></div><div class="line" style="text-align:center;font-size:2.604167cqw"><span style="font-size:2.604167cqw;color:#111111">and regain the initiative</span></div></div>
+</section>
+<section class="slide" aria-label="Andrew Neiman" data-page="4" hidden>
+  <div class="shape text" style="left:66.40625%;top:7.083333%;width:28.515625%;height:3.194444%;justify-content:start"><div class="line" style="text-align:right;font-size:1.25cqw"><em style="font-size:1.25cqw;color:#5C5C5C;font-style:italic">Who Are We Playing For?</em></div></div>
+  <img class="shape still" style="left:5.081324%;top:21.111111%;width:39.446719%;height:53.472222%" src="still-4.jpg" alt="Andrew Neiman in Whiplash" decoding="async">
+  <div class="shape text" style="left:5.078125%;top:77.083333%;width:39.84375%;height:6.25%;justify-content:start"><div class="line" style="text-align:left;font-size:2.916667cqw"><span style="font-size:2.916667cqw;color:#111111">Andrew Neiman</span></div></div>
+  <div class="shape text" style="left:51.640625%;top:21.111111%;width:43.28125%;height:4.583333%;justify-content:start"><div class="line" style="text-align:left;font-size:1.927083cqw"><span style="font-size:1.927083cqw;color:#111111">Transformation</span></div></div>
+  <div class="shape" style="left:51.640625%;top:26.388889%;width:43.28125%;height:0.138889%;background:#ABABAB" aria-hidden="true"></div>
+  <div class="shape text" style="left:54.765625%;top:31.527778%;width:36.796875%;height:9.444444%;outline:0.078125cqw solid #939393;outline-offset:-0.039062cqw;justify-content:center"><div class="line" style="text-align:center;font-size:2.604167cqw"><span style="font-size:2.604167cqw;color:#111111">Checking Fletcher’s reaction</span></div></div>
+  <svg class="shape" style="left:72.34375%;top:42.222222%;width:1.5625%;height:4.444444%" viewBox="0 0 15 24" aria-hidden="true"><path d="M7.5 1.5 L7.5 22.5 M3 18 L7.5 22.5 L12 18" fill="none" stroke="#444444" stroke-width="1.12504"/></svg>
+  <div class="shape text" style="left:54.765625%;top:48.888889%;width:36.796875%;height:14.305556%;outline:0.078125cqw solid #939393;outline-offset:-0.039062cqw;justify-content:center"><div class="line" style="text-align:center;font-size:2.604167cqw"><span style="font-size:2.604167cqw;color:#111111">Trusting his own skill</span></div><div class="line" style="text-align:center;font-size:2.604167cqw"><span style="font-size:2.604167cqw;color:#111111">Starting </span><em style="font-size:2.604167cqw;color:#111111;font-style:italic">Caravan</em><span style="font-size:2.604167cqw;color:#111111"> on his own</span></div></div>
+</section>
+<section class="slide" aria-label="At dinner" data-page="5" hidden>
+  <div class="shape text" style="left:66.40625%;top:7.083333%;width:28.515625%;height:3.194444%;justify-content:start"><div class="line" style="text-align:right;font-size:1.25cqw"><em style="font-size:1.25cqw;color:#5C5C5C;font-style:italic">Who Are We Playing For?</em></div></div>
+  <div class="shape text" style="left:11.5625%;top:32.777778%;width:76.5625%;height:31.666667%;justify-content:start"><div class="line" style="text-align:left;font-size:3.541667cqw"><em style="font-size:3.541667cqw;color:#555555;font-style:italic">“I’d rather die drunk, broke at 34,</em></div><div class="line" style="text-align:left;font-size:3.541667cqw"><em style="font-size:3.541667cqw;color:#555555;font-style:italic">and have people at a dinner table talk about me,</em></div><div class="line" style="text-align:left;font-size:3.541667cqw"><em style="font-size:3.541667cqw;color:#555555;font-style:italic">than live to be rich and sober at 90</em></div><div class="line" style="text-align:left;font-size:3.541667cqw"><em style="font-size:3.541667cqw;color:#555555;font-style:italic">and nobody remember who I was.”</em></div></div>
+  <div class="shape text" style="left:50.859375%;top:68.194444%;width:37.1875%;height:4.444444%;justify-content:start"><div class="line" style="text-align:right;font-size:1.875cqw"><span style="font-size:1.875cqw;color:#4E4E4E">— Andrew Neiman, at dinner</span></div></div>
+</section>
+<section class="slide" aria-label="Closing question" data-page="6" hidden>
+  <div class="shape text" style="left:66.40625%;top:7.083333%;width:28.515625%;height:3.194444%;justify-content:start"><div class="line" style="text-align:right;font-size:1.25cqw"><em style="font-size:1.25cqw;color:#5C5C5C;font-style:italic">Who Are We Playing For?</em></div></div>
+  <div class="shape text" style="left:11.484375%;top:42.083333%;width:77.734375%;height:9.444444%;justify-content:start"><div class="line" style="text-align:left;font-size:4.322917cqw"><span style="font-size:4.322917cqw;color:#111111">A performance for posterity</span></div></div>
+  <div class="shape text" style="left:11.484375%;top:53.611111%;width:7.8125%;height:5.277778%;justify-content:start"><div class="line" style="text-align:left;font-size:2.604167cqw"><em style="font-size:2.604167cqw;color:#555555;font-style:italic">or</em></div></div>
+  <div class="shape text" style="left:11.484375%;top:62.777778%;width:77.734375%;height:9.027778%;justify-content:start"><div class="line" style="text-align:left;font-size:4.322917cqw"><span style="font-size:4.322917cqw;color:#111111">a life of our own?</span></div></div>
+</section>
+  </main>
+  <button class="turn" id="next" type="button" title="下一页" aria-label="下一页" aria-controls="slides"></button>
+  <p id="position" class="sr-only" role="status"></p>
+  <script>
+    const slides = [...document.querySelectorAll(".slide")];
+    const previous = document.querySelector("#previous");
+    const next = document.querySelector("#next");
+    const position = document.querySelector("#position");
+    let current = 0;
+    function show(index) {
+      if (index < 0 || index >= slides.length) return;
+      slides[current].hidden = true;
+      current = index;
+      slides[current].hidden = false;
+      previous.disabled = current === 0;
+      next.disabled = current === slides.length - 1;
+      position.textContent = (current + 1) + " of " + slides.length + " · " + slides[current].getAttribute("aria-label");
+    }
+    previous.addEventListener("click", () => show(current - 1));
+    next.addEventListener("click", () => show(current + 1));
+    document.addEventListener("keydown", event => {
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      show(current + (event.key === "ArrowRight" ? 1 : -1));
+    });
+    show(0);
+  </script>
+</body>
+</html>
