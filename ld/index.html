@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Computational Efficiency and Detection Accuracy in Lane Detection</title><style>
+:root{--ink:#101e32;--blue:#164b94;--deep:#102f60;--bright:#1759b2;--muted:#445973;--rule:#b3c5db;--yellow:#fff45e;--sans:Arial,Helvetica,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#fff;color:var(--ink);overflow:hidden}
+body{font-family:"Times New Roman",Times,serif}
+.slide{background:#fff;width:1600px;height:900px;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--fit,1));user-select:none;touch-action:manipulation}
+h1,h2,p,figure{margin:0}button,a{color:inherit}button{cursor:pointer;background:none;border:0;padding:0;font:inherit}a{text-decoration:none}button:hover,a:hover{text-decoration:underline}button:focus-visible,a:focus-visible{outline:3px solid var(--bright);outline-offset:5px}
+header,.content,.result,footer{position:absolute;left:78px;right:78px}
+header{top:47px}
+.topline{display:flex;align-items:baseline;justify-content:space-between;padding-bottom:17px;border-bottom:2px solid var(--blue)}
+h1,h2{font-family:var(--sans);font-weight:700;letter-spacing:-.033em}
+h1{font-size:62px;line-height:1.08;color:var(--deep)}
+.topline p{font-size:25px;font-style:italic;color:var(--muted)}
+.thesis{font-size:36px;line-height:1.14;margin-top:18px;letter-spacing:-.01em}
+.content,.result{display:grid;grid-template-columns:582px 806px;gap:56px}
+.content{top:228px;height:344px;align-items:start}
+.copy{display:grid;grid-template-rows:182px 162px}
+.copy section{min-width:0}
+h2{font-size:33px;line-height:1.14;color:var(--blue);margin-bottom:9px}
+.copy p,.take p{font-size:30px;line-height:1.18}
+.copy p+p{margin-top:7px}
+.copy strong{font-weight:bold}
+/* Hidden entries reserve their final line boxes throughout the presentation. */
+.reveal{opacity:0;visibility:hidden;transition:opacity .28s,visibility .28s}
+.reveal.shown{opacity:1;visibility:visible}
+figure{align-self:start;margin-top:4px}
+figure svg{display:block;width:806px;height:290px;background:#eaf1fa}
+figcaption{margin-top:10px;font-size:23px;line-height:1.17;color:var(--muted)}
+figcaption b{color:var(--ink)}
+#mesh,#labels,#rows,#trace{opacity:0;transition:opacity .26s}
+[data-step="2"] #mesh{opacity:1;animation:sweep .65s ease-out}
+@keyframes sweep{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+[data-step="2"] #labels{opacity:1;transition-delay:.44s}
+[data-step="3"] #rows,[data-step="4"] #rows,[data-step="4"] #trace{opacity:1}
+#rows line{stroke:#fff;stroke-width:2.1;stroke-dasharray:1640;stroke-dashoffset:1640;opacity:.79;transition:stroke-dashoffset .52s ease-out var(--delay),opacity .34s}
+#rows circle{transform-origin:center;transform-box:fill-box;transform:scale(0);fill:var(--yellow);stroke:#202b3c;stroke-width:3;transition:transform .24s ease-out calc(var(--delay) + .24s)}
+[data-step="3"] #rows line,[data-step="4"] #rows line{stroke-dashoffset:0}
+[data-step="3"] #rows circle,[data-step="4"] #rows circle{transform:scale(1)}
+[data-step="4"] #rows line{opacity:.25}
+#trace{fill:none;stroke:var(--yellow);stroke-width:4;stroke-dasharray:1;stroke-dashoffset:1;transition:opacity .2s,stroke-dashoffset .72s}
+[data-step="4"] #trace{stroke-dashoffset:0}
+.result{top:593px;padding-top:25px;border-top:1.5px solid var(--rule);align-items:start}
+.result.shown{transition-delay:.06s}
+.take h2{margin:0 0 10px}
+.take p{max-width:574px}
+mark{padding:0 .045em;background:none;position:relative;isolation:isolate;color:var(--deep);font-weight:bold;white-space:nowrap}
+mark:before{position:absolute;inset:14% -1% 3%;background:var(--yellow);content:"";transform-origin:left;transform:scaleX(0) rotate(-.65deg);z-index:-1;transition:transform .46s ease-in-out}
+[data-step="4"] mark:before{transform:scaleX(1) rotate(-.65deg);transition-delay:1.07s}
+.graph h3{margin:0 0 12px;font-size:27px;line-height:1.25;color:var(--ink);font-weight:bold}
+.graph h3 span{font-weight:normal;color:var(--muted)}
+.bar{display:grid;grid-template-columns:206px 1fr;align-items:center;font-size:27px;line-height:1.16;height:46px}
+.track{height:46px;display:flex;align-items:center;gap:14px;border-left:1.5px solid #73859b}
+.rod{display:block;flex:none;width:var(--w);height:23px;background:#8ba8cd;transform:scaleX(0);transform-origin:left;transition:transform .52s cubic-bezier(.2,.75,.25,1)}
+.row .rod{background:var(--bright)}.row b{color:var(--blue)}
+[data-step="4"] .rod{transform:scaleX(1);transition-delay:.32s}
+[data-step="4"] .row .rod{transition-delay:.7s}
+.bar b{opacity:0;transition:opacity .26s;font-variant-numeric:tabular-nums}
+[data-step="4"] .bar b{opacity:1;transition-delay:.68s}
+[data-step="4"] .bar.row b{transition-delay:.94s}
+.graph .cite{font-size:22px;line-height:1.2;color:var(--muted);margin-top:10px}
+footer{bottom:29px;height:48px;border-top:1.5px solid var(--rule);display:flex;justify-content:space-between;align-items:flex-end;color:var(--muted);font-size:21px}
+nav{display:flex;align-items:center;margin-left:auto;margin-right:32px}
+nav{gap:5px}nav button{width:25px;height:24px;display:grid;align-content:center}nav button:before{content:"";display:block;height:3px;background:#c4d1e2}
+nav button[aria-current="true"]:before,nav button:hover:before{background:var(--blue)}
+.pg{font:700 22px var(--sans);color:var(--blue);letter-spacing:.035em}
+@media(prefers-reduced-motion:reduce){*,*:before{transition:none!important;animation:none!important}}
+
+.slide{display:none;touch-action:pan-y pinch-zoom}
+.slide.active{display:block}
+img,svg{display:block}
+h3{font-size:28px}
+.slideset p, .slideset tr{font-variant-numeric:lining-nums tabular-nums}
+img{-webkit-user-drag:none}
+.topline p{white-space:nowrap}
+footer a:hover,.references a:hover{color:var(--blue)}
+footer>div{max-width:1240px}
+a:focus-visible{border-radius:1px}
+.reveal:not(.shown) .reveal{visibility:hidden}
+.reveal.shown mark:before{transform:scaleX(1) rotate(-.65deg);transition-delay:.36s}
+.s6 .result.shown mark:before{transition-delay:1.07s}
+.block{position:absolute;left:78px;right:78px}
+.duo{display:grid;grid-template-columns:1fr 1fr;column-gap:62px}
+.mini{color:var(--muted);font-size:23px;line-height:1.16}
+.emphasis{color:var(--blue);font-weight:700}
+.bodytext{font-size:31px;line-height:1.22}
+hr{border:0;height:1.5px;background:var(--rule)}
+.under{border-top:1.5px solid var(--rule);padding-top:24px}
+h2,p{overflow-wrap:normal}
+h2{letter-spacing:-.022em}
+[data-page="8"] .topline h1{font-size:59px}
+.s1 .cover{top:57px}
+.s1 h1{font-size:77px;line-height:1.04;letter-spacing:-.03em;margin-bottom:21px}
+.s1 .subtitle{font-size:36px;font-style:italic;color:#244878;line-height:1.17}
+.s1 .coverphoto{top:317px;height:375px;margin:0;overflow:hidden}
+.s1 .coverphoto svg{width:100%;height:auto;position:absolute;left:0;bottom:-18px}
+.s1 .author{top:735px;color:var(--deep);font-size:34px;font-weight:bold}
+.s1 .uni{color:var(--muted);margin-left:18px;padding-left:22px;border-left:1.5px solid #7d99ba;font-weight:400;font-size:31px}
+.s1 footer{font-size:20px}
+.s2 .scenario{top:222px;display:grid;grid-template-columns:918px 1fr;gap:50px}
+.s2 figure{margin:0}
+.s2 .scenario svg{width:918px;height:auto}
+.s2 .fields{display:flex;flex-direction:column;gap:28px}
+.s2 .fields h2{font-size:32px}
+.s2 .fields p{font-size:29px;line-height:1.17}
+.s2 .fields p+p{font-size:25px;margin-top:6px;color:var(--muted);font-style:italic}
+.s2 .fields section+section{padding-top:20px;border-top:1.5px solid var(--rule)}
+.s2 .goals{top:632px;padding-top:27px}
+.s2 .goals p{font-size:30px}
+.s2 .net-lines polyline{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .7s ease-out}
+.s2 .net-lines.shown polyline{stroke-dashoffset:0}
+table{border-collapse:collapse;table-layout:fixed;width:100%}
+td,th{vertical-align:middle;text-align:left;padding:16px 14px;border-bottom:1.5px solid var(--rule);font-size:30px;line-height:1.14}
+td:first-child,th:first-child{padding-left:0}
+th{color:var(--blue);font-family:var(--sans);font-size:27px;letter-spacing:-.012em}
+thead th{border-bottom:2px solid var(--blue)}
+.s3 .lit{top:223px}
+.s3 .lit th:nth-child(1){width:27%}
+.s3 .lit tbody th{font:700 29px/1.17 "Times New Roman",Times,serif;color:var(--ink)}
+.s3 .grounds{top:468px;display:grid;grid-template-columns:397px 1fr;gap:20px;align-items:baseline}
+.s3 .grounds p{font-size:31px;line-height:1.25}
+.s3 .question{top:590px}
+.s3 .question p{font-size:37px;line-height:1.23;max-width:1390px}
+.s4 .literature{top:235px;grid-template-columns:1fr 1.04fr;gap:68px}
+.s4 .literature p{font-size:29px;line-height:1.26}
+.s4 .literature p+p{margin-top:10px}
+.s4 .literature strong{font-weight:bold;color:#193e71}
+.s4 .dimensions{top:475px;display:grid;grid-template-columns:1.01fr 1.14fr 1fr;gap:42px}
+.s4 .dimensions p{font-size:29px;line-height:1.21}
+.s4 .rules{top:630px}
+.s4 .rules p{font-size:31px;line-height:1.25}
+.s5 .scene{top:229px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:38px}
+.s5 figure{margin:0}
+.s5 figure img{width:100%;height:auto}
+.s5 figcaption{font-size:25px;line-height:1.16}
+.s5 figcaption b{color:var(--deep)}
+.s5 .bench{top:570px;display:grid;grid-template-columns:706px 1fr;gap:69px;align-items:start;padding-top:20px}
+.s5 .bench h2{margin:0 0 10px;font-size:31px}
+.s5 .bars{font-size:25px;line-height:1.1}
+.s5 .bars>div{display:grid;grid-template-columns:185px 1fr;align-items:center}
+.s5 .scale{height:34px;display:flex;align-items:center;border-left:1.5px solid #8598b0;border-right:1.5px solid #d7e1ed;gap:12px}
+.s5 .scale i{display:block;width:var(--value);height:17px;background:#8ba8cd;transform-origin:left;transform:scaleX(0);transition:transform .54s ease-out var(--lag)}
+.s5 .numbers.shown .scale i,.s8 .scores.shown i{transform:scaleX(1)}
+.s5 .scale b{font-weight:400;font-variant-numeric:tabular-nums}
+.s5 .bars>div:last-child i{background:var(--bright)}
+.s5 .bars>div:last-child b{color:var(--blue);font-weight:700}
+.s5 .why p{font-size:29px;line-height:1.22;margin-top:6px}.s5 .why p+p{margin-top:13px}
+.s5 .why .mini{font-size:24px;line-height:1.18;margin-top:11px}
+.s5 .scene figure:nth-child(3){transition-delay:.12s}
+.s6 .copy p{font-size:29px}
+.s6 .copy h2,.s6 .take h2{letter-spacing:-.025em}
+.s7 .comparison{top:232px;gap:64px}
+.s7 .comparison h2{font-size:32px}
+.s7 .sub{font-size:25px;line-height:1.25;color:var(--muted);margin:10px 0 17px}
+.s7 .comparison td,.s7 .comparison th{font-size:30px;padding:18px 9px 18px 0}
+.s7 .comparison th{font-size:25px}
+.s7 .comparison th:first-child{width:42%}
+.s7 .comparison td:not(:first-child),.s7 .comparison th:not(:first-child){text-align:right}
+.s7 .comparison mark{padding:0 4px}
+.s7 .comparison .syn{font-size:30px;line-height:1.22;margin-top:23px}
+.s7 .comparison .syn strong{color:var(--blue)}
+.s7 .synthesis{top:669px}
+.s7 .synthesis h2{font-size:37px;color:var(--deep)}
+.s7 .synthesis p{font-size:32px;line-height:1.2;margin-top:12px}
+.s8 .images{top:228px;display:grid;grid-template-columns:repeat(3,1fr);gap:27px}
+.s8 .images figure{margin:0}
+.s8 .images img,.s8 .images svg{width:100%;height:auto}
+.s8 figcaption{font-size:26px;text-align:center;margin-top:10px}
+.s8 .bottom{top:472px;display:grid;grid-template-columns:715px 1fr;gap:66px;padding-top:25px}
+.s8 h2{font-size:32px}
+.s8 .scores h2 span{font-size:24px;color:var(--muted);font-weight:400;font-family:"Times New Roman",Times,serif;letter-spacing:0;margin-left:12px}
+.s8 .score{display:grid;grid-template-columns:187px 1fr 70px;align-items:center;font-size:28px;height:47px}
+.s8 .score .field{width:100%;background:#eaf0f8;height:19px}
+.s8 .score i{display:block;width:var(--value);height:100%;background:#527eb7;transform:scaleX(0);transform-origin:left;transition:transform .55s ease-out var(--lag)}
+.s8 .score:first-of-type i{background:var(--bright)}
+.s8 .score b{font-variant-numeric:tabular-nums;text-align:right;font-size:28px}
+.s8 .scores .mini{margin-top:9px}
+.s8 .boundary p{font-size:29px;line-height:1.24;margin-bottom:17px}
+.s9 .factors{top:238px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:47px}
+.s9 .factors p{font-size:29px;line-height:1.2}
+.s9 .options{top:409px}.s9 table{border-collapse:separate;border-spacing:0}
+.s9 .options h2{margin-bottom:8px}
+.s9 .options table th{font-size:25px}
+.s9 .options table td{padding:21px 0;font-size:29px}
+.s9 .options table th:nth-child(1){width:41%}
+.s9 .options table th:nth-child(2){width:30%}
+.s9 .options table td:nth-child(2){color:var(--blue);font-weight:700}
+.s10 .answers{top:229px}
+.s10 .answers section{display:grid;grid-template-columns:370px 1fr;column-gap:25px;padding-top:29px;min-height:185px}
+.s10 .answers section:first-child{padding-top:3px;min-height:177px}
+.s10 .answers p{font-size:32px;line-height:1.25}
+.s10 .answers h2{font-size:34px;line-height:1.17}
+.s10 .answers .line2{margin-top:15px;font-size:28px;color:var(--muted)}
+.s10 .answers .line2 strong{color:var(--blue)}
+.s11 .references{top:152px}
+.s11 .ref{display:grid;grid-template-columns:285px 1fr;gap:24px;align-items:baseline;border-bottom:1.5px solid var(--rule);height:107px;align-content:center}
+.s11 .ref:last-child{border-bottom:none}
+.s11 .ref h2{font-size:26px;letter-spacing:-.012em;margin-bottom:0}
+.s11 .ref p{font-size:25.5px;line-height:1.16}
+.s11 .ref em{color:var(--muted);font-size:23px;line-height:1.15}
+@page{size:1600px 900px;margin:0}
+@media print{
+html,body{position:static;height:auto;width:1600px;overflow:visible}
+*,*::before{print-color-adjust:exact;-webkit-print-color-adjust:exact;transition:none!important;animation:none!important}
+.slide,.slide.active{position:relative;top:0;left:0;right:auto;display:block;transform:none!important;margin:0;break-after:page;break-inside:avoid}
+.slide:last-child{break-after:auto}
+nav{display:none!important}
+.reveal,.reveal:not(.shown) .reveal,.bar b,#rows,#trace{opacity:1!important;visibility:visible!important}
+mark:before{transform:scaleX(1) rotate(-.65deg)!important}
+.rod,.scale i,.score i,#rows circle{transform:none!important}
+#mesh,#labels{display:none}
+#trace,#rows line,.net-lines polyline{stroke-dashoffset:0!important}
+#rows line{opacity:.25!important}
+}
+.s7:not([data-step="1"]) .carry mark:before{transform:scaleX(1) rotate(-.65deg);transition-delay:.36s}
+/* Page browser: viewport overlay, never part of the slide canvas. */
+#page-browser{--pb-gutter:clamp(16px,6vh,52px);--pb-drawer:min(204px,48vw);position:fixed;right:0;bottom:var(--pb-gutter);z-index:20;font-family:var(--sans);color:var(--deep)}
+#page-browser-toggle{position:absolute;right:0;bottom:0;display:grid;place-items:center;width:23px;height:36px;z-index:2;background:#e7eef6;border:1px solid #b3c5db;border-right:0;border-radius:4px 0 0 4px;transition:transform .24s ease,background .15s}
+#page-browser-toggle:hover{background:#dbe7f5;text-decoration:none}
+#page-browser-toggle:focus-visible{outline-offset:-3px}
+#page-browser-toggle svg{width:8px;height:11px;transition:transform .24s ease}
+#page-browser.open #page-browser-toggle{transform:translateX(calc(-1 * var(--pb-drawer)))}
+#page-browser.open #page-browser-toggle svg{transform:rotate(180deg)}
+#page-browser-list{position:absolute;bottom:calc(-1 * var(--pb-gutter));right:0;width:var(--pb-drawer);height:100vh;height:100dvh;padding:max(9px,env(safe-area-inset-top)) 9px max(9px,env(safe-area-inset-bottom));display:grid;align-content:start;gap:8px;background:#f7f9fc;border:0;border-left:1px solid #c8d5e5;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#aec0d7 #f7f9fc;box-shadow:-6px 6px 22px #102f6015;transform:translateX(105%);visibility:hidden;transition:transform .24s ease,visibility 0s linear .24s}
+#page-browser.open #page-browser-list{visibility:visible;transform:translateX(0);transition-delay:0s}
+.pb-card{display:block;width:100%;padding:6px 7px 7px;background:#e7eef6;border:1px solid #c7d5e6;border-radius:3px;text-align:left}
+.pb-card:hover{background:#dae7f5;text-decoration:none}
+.pb-card[aria-current="page"]{background:#dbe7f7;border-color:#4776ad;box-shadow:inset 2px 0 #164b94}
+.pb-no{display:block;margin:0 0 5px 1px;font-size:11px;line-height:1;font-weight:700;letter-spacing:.09em;font-variant-numeric:tabular-nums}
+.pb-card img{width:100%;height:auto;aspect-ratio:16/9;display:block;border:3px solid #fff;background:#fff;object-fit:cover}
+@media (pointer:coarse){#page-browser-toggle{width:30px;height:42px}}
+@media (prefers-reduced-motion:reduce){#page-browser-toggle,#page-browser-toggle svg,#page-browser-list{transition:none}}
+@media print{#page-browser{display:none!important}}
+.s1 .github-credit{display:flex;align-items:center;gap:12px;font-family:var(--sans);font-size:32px;font-weight:600;line-height:1.2;letter-spacing:.01em}.github-credit svg{flex:none}</style></head>
+<body><main aria-label="Lane detection research presentation" class="slideset"><article class="slide s1" role="group" aria-roledescription="slide" aria-labelledby="heading-1" data-page="1" data-step="1" data-total="1">
+<header class="cover block"><h1 id="heading-1">Computational Efficiency and<br> Detection Accuracy in Lane Detection</h1>
+<p class="subtitle">A Comparative Review of Traditional Computer Vision and Deep Learning Approaches</p></header>
+<figure class="block coverphoto"><svg viewBox="0 0 1640 590" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CULane highway view with three annotated lane boundaries"><image href="assets/image-01.jpg" width="1640" height="590"/><g ><polyline pathLength="1" points="698.894,400 660.199,410 622.471,420 584.744,430 546.049,440 508.236,450 469.541,460 431.813,470 393.118,480 355.391,490 316.696,500 278.883,510 240.189,520 202.461,530 164.733,540 126.038,550 88.3107,560 49.974,570 11.6085,580" fill="none" stroke="#ff6056" stroke-width="9" opacity=".95" stroke-linecap="round" stroke-linejoin="round"/><polyline pathLength="1" points="739.507,400 729.928,410 721.033,420 711.454,430 701.875,440 692.911,450 683.332,460 673.754,470 664.859,480 655.28,490 645.701,500 636.737,510 627.158,520 617.579,530 608,540 599.105,550 589.526,560 580.222,570 570.508,580" fill="none" stroke="#5fff82" stroke-width="9" opacity=".95" stroke-linecap="round" stroke-linejoin="round"/><polyline pathLength="1" points="782.475,400 803.22,410 823.965,420 844.711,430 866.358,440 887.142,450 907.888,460 928.633,470 949.379,480 970.124,490 991.771,500 1012.55,510 1033.29,520 1054.04,530 1074.78,540 1095.52,550 1116.27,560 1137.22,570 1158.34,580" fill="none" stroke="#ffe446" stroke-width="9" opacity=".95" stroke-linecap="round" stroke-linejoin="round"/></g></svg></figure>
+<p class="block author github-credit" aria-label="GitHub: jtsjy"><svg aria-hidden="true" viewBox="0 0 16 16" width="32" height="32" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.014 8.014 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span>jtsjy</span></p><footer><div>Image: CULane dataset, with lane annotations.</div><span class="pg">01</span></footer></article>
+<article class="slide s2" role="group" aria-roledescription="slide" aria-labelledby="heading-2" data-page="2" data-step="1" data-total="4"><header><div class="topline"><h1 id="heading-2">Research Background</h1><p>Introduction</p></div><p class="thesis">Lane detection locates road markings in a camera image.</p></header>
+<div class="block scenario">
+<figure><svg viewBox="0 0 1640 590" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CULane highway view with three annotated lane boundaries"><image href="assets/image-01.jpg" width="1640" height="590"/><g class="net-lines reveal" data-from="2"><polyline pathLength="1" points="698.894,400 660.199,410 622.471,420 584.744,430 546.049,440 508.236,450 469.541,460 431.813,470 393.118,480 355.391,490 316.696,500 278.883,510 240.189,520 202.461,530 164.733,540 126.038,550 88.3107,560 49.974,570 11.6085,580" fill="none" stroke="#ff6056" stroke-width="9" opacity=".95" stroke-linecap="round" stroke-linejoin="round"/><polyline pathLength="1" points="739.507,400 729.928,410 721.033,420 711.454,430 701.875,440 692.911,450 683.332,460 673.754,470 664.859,480 655.28,490 645.701,500 636.737,510 627.158,520 617.579,530 608,540 599.105,550 589.526,560 580.222,570 570.508,580" fill="none" stroke="#5fff82" stroke-width="9" opacity=".95" stroke-linecap="round" stroke-linejoin="round"/><polyline pathLength="1" points="782.475,400 803.22,410 823.965,420 844.711,430 866.358,440 887.142,450 907.888,460 928.633,470 949.379,480 970.124,490 991.771,500 1012.55,510 1033.29,520 1054.04,530 1074.78,540 1095.52,550 1116.27,560 1137.22,570 1158.34,580" fill="none" stroke="#ffe446" stroke-width="9" opacity=".95" stroke-linecap="round" stroke-linejoin="round"/></g></svg><figcaption><b>Fig. 1.</b> A highway scene from CULane.<span class="reveal" data-from="2"> The colored lines trace the lane boundaries.</span></figcaption></figure>
+<div class="fields reveal" data-from="3">
+<section><h2>Traditional Computer Vision</h2><p>Designers specify features such as edges and straight lines.</p><p>Example: Canny–Hough</p></section>
+<section><h2>Deep Learning</h2><p>Neural networks learn features from labeled examples.</p><p>Examples: ENet, U-Net</p></section></div></div>
+<div class="block duo goals under reveal" data-from="4">
+<section><h2>Detection Accuracy</h2><p>How closely the predictions match the markings</p></section>
+<section><h2>Computational Efficiency</h2><p>How much time it takes to process each frame</p></section>
+</div><footer><div><a href="https://doi.org/10.1109/ACCESS.2023.3234442" rel="noopener noreferrer" target="_blank">Zakaria et al. (2023)</a> &ensp;·&ensp; <a href="https://doi.org/10.1016/j.cogr.2023.05.004" rel="noopener noreferrer" target="_blank">Hao et al. (2023)</a> &ensp;·&ensp; Image: CULane dataset.</div><nav aria-label="Slide 2 steps"><button type="button" aria-label="Camera image"></button><button type="button" aria-label="Lane overlay"></button><button type="button" aria-label="Two approaches"></button><button type="button" aria-label="Two evaluation goals"></button></nav><span class="pg">02</span></footer></article>
+<article class="slide s3" role="group" aria-roledescription="slide" aria-labelledby="heading-3" data-page="3" data-step="1" data-total="3"><header><div class="topline"><h1 id="heading-3">Research Gap and Research Question</h1><p>Introduction</p></div><p class="thesis">Broad comparisons give little guidance for a specific driving task.</p></header>
+<div class="block lit">
+<table aria-label="General tendencies in the literature"><thead><tr><th scope="col">Comparison</th><th scope="col">Traditional Computer Vision</th><th scope="col">Deep Learning</th></tr></thead><tbody>
+<tr><th scope="row">Computational cost</th><td>Often lower for simple detectors</td><td>Often higher for large networks</td></tr>
+<tr><th scope="row">Detection performance</th><td>Sensitive to the visibility of edges</td><td>Can improve in complex scenes</td></tr>
+</tbody></table></div>
+<section class="block grounds reveal" data-from="2"><h2>Why Results Vary</h2><p>Detectors differ in design and in the detail they must capture.<br>Studies also use different road scenes, datasets and hardware.</p></section>
+<section class="block question under reveal" data-from="3"><h2>Research Question</h2>
+<p>How does the existing literature characterize the trade-off between <strong>computational efficiency</strong> and <strong>detection accuracy</strong> in traditional and deep learning approaches to lane detection?</p></section>
+<footer><div><a href="https://doi.org/10.1109/ACCESS.2023.3234442" rel="noopener noreferrer" target="_blank">Zakaria et al. (2023)</a> &ensp;·&ensp; <a href="https://doi.org/10.1016/j.cogr.2023.05.004" rel="noopener noreferrer" target="_blank">Hao et al. (2023)</a> &ensp;·&ensp; <a href="https://doi.org/10.1109/TITS.2024.3524603" rel="noopener noreferrer" target="_blank">Bi et al. (2025)</a> &ensp;·&ensp; <a href="https://doi.org/10.1016/j.neucom.2025.130795" rel="noopener noreferrer" target="_blank">Luo et al. (2025)</a></div><nav aria-label="Slide 3 steps"><button type="button" aria-label="General findings"></button><button type="button" aria-label="Why results vary"></button><button type="button" aria-label="Research question"></button></nav><span class="pg">03</span></footer></article>
+<article class="slide s4" role="group" aria-roledescription="slide" aria-labelledby="heading-4" data-page="4" data-step="1" data-total="3"><header><div class="topline"><h1 id="heading-4">Review Approach</h1><p>Methodology</p></div><p class="thesis">This review draws on six publications, including two with benchmark comparisons.</p></header>
+<div class="block duo literature">
+<section><h2>Surveys of Detection Methods</h2>
+<p><strong>Zakaria et al. (2023) and Hao et al. (2023)</strong><br>Traditional methods and learned features</p>
+<p><strong>Bi et al. (2025) and Luo et al. (2025)</strong><br>Model design, computing needs and road conditions</p></section>
+<section><h2>Benchmark Evidence</h2>
+<p><strong>Liang et al. (2020)</strong><br>Detection scores and detailed markings on TTLane</p>
+<p><strong>Qin et al. (2020)</strong><br>Accuracy and runtime on TuSimple and CULane</p></section>
+</div>
+<div class="block dimensions under reveal" data-from="2">
+<section><h2>Detection Accuracy</h2><p>Agreement with annotated lanes</p></section>
+<section><h2>Computational Efficiency</h2><p>Time per frame or frames per second</p></section>
+<section><h2>Robustness</h2><p>Performance in difficult scenes</p></section></div>
+<section class="block rules under reveal" data-from="3"><h2>Comparison Rules</h2>
+<p>Prefer comparisons within the same study. Keep datasets and metrics separate.<br>Check the hardware, input resolution and processing steps included in each timing.</p></section><footer><div>Literature review &ensp;·&ensp; Six publications, 2020–2025</div><nav aria-label="Slide 4 steps"><button type="button" aria-label="Literature selection"></button><button type="button" aria-label="Three dimensions"></button><button type="button" aria-label="Comparison rules"></button></nav><span class="pg">04</span></footer></article>
+<article class="slide s5" role="group" aria-roledescription="slide" aria-labelledby="heading-5" data-page="5" data-step="1" data-total="3"><header><div class="topline"><h1 id="heading-5">Detection Accuracy</h1><p>Major Findings</p></div><p class="thesis">A detector can locate a lane boundary without distinguishing both yellow lines.</p></header>
+<div class="block scene">
+<figure><img draggable="false" src="assets/image-02.jpg" alt="A street with a double yellow line to the left."><figcaption><b>TTLane input:</b> a double yellow line</figcaption></figure>
+<figure class="reveal" data-from="3"><img draggable="false" src="assets/image-03.png" alt="SCNN predicts a single trace at the double yellow line."><figcaption><b>SCNN:</b> one trace for the pair</figcaption></figure>
+<figure class="reveal" data-from="3"><img draggable="false" src="assets/image-04.png" alt="LineNet predicts separate traces for the two yellow lines."><figcaption><b>LineNet:</b> two distinct traces</figcaption></figure>
+</div>
+<div class="block bench under">
+<section class="numbers reveal" data-from="2"><h2>Lane Detection on TTLane <span style="font:normal 24px 'Times New Roman',serif;color:var(--muted)"> &nbsp; F1 score, 0–1</span></h2>
+<div class="bars"><div><span>MLD-CRF</span><div class="scale"><i aria-hidden="true" style="--value:41.2%;--lag:0.00s"></i><b>0.412</b></div></div><div><span>Mask R-CNN</span><div class="scale"><i aria-hidden="true" style="--value:70.8%;--lag:0.07s"></i><b>0.708</b></div></div><div><span>SCNN</span><div class="scale"><i aria-hidden="true" style="--value:79.0%;--lag:0.14s"></i><b>0.790</b></div></div><div><span>LineNet</span><div class="scale"><i aria-hidden="true" style="--value:83.2%;--lag:0.21s"></i><b>0.832</b></div></div></div></section>
+<section class="why"><h2>Required Detail</h2><p>One boundary may suffice for lane tracking.<br>A detailed map needs two separate markings.</p>
+<p class="reveal" data-from="3">In this scene, LineNet detects <mark>both markings</mark> where SCNN detects only one.</p></section></div>
+<footer><div><a href="https://cg.cs.tsinghua.edu.cn/people/~mtj/publications/JCST2020-LineDetectionSurvey.pdf#page=8" rel="noopener noreferrer" target="_blank">Liang et al. (2020), Table 5 and Fig. 7</a> &ensp;·&ensp; Images: TTLane test set.</div><nav aria-label="Slide 5 steps"><button type="button" aria-label="Double yellow line"></button><button type="button" aria-label="TTLane benchmark"></button><button type="button" aria-label="Double-line example"></button></nav><span class="pg">05</span></footer></article>
+<article class="slide s6" role="group" aria-roledescription="slide" aria-labelledby="heading-6" data-page="6" data-step="1" data-total="4"><header><div class="topline"><h1 id="heading-6">Computational Efficiency</h1><p>Major Findings</p></div><p class="thesis">Both traditional and deep learning methods can detect lanes in real time.</p></header><div class="content">
+<div class="copy">
+<section class="trad">
+<h2>Traditional Vision</h2>
+<p>Simple edge and line detectors can run on<br>limited hardware. More complex image<br>processing takes additional time.</p>
+</section>
+<section class="deep reveal" data-from="2"><h2>Deep Learning</h2>
+<p id="seg"><strong>Segmentation</strong> labels each image pixel.</p>
+<p class="reveal" data-from="3"><strong>Row-wise detection</strong> predicts lane positions<br>along selected horizontal lines.</p>
+</section>
+</div>
+<figure>
+<svg viewBox="0 0 1640 590" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="photoTitle" aria-describedby="cap">
+<title id="photoTitle">Highway scene with lane annotations from CULane</title>
+<defs><pattern id="pixels" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#fff" stroke-width="1.6" opacity=".73"/></pattern></defs>
+<image href="assets/image-01.jpg" width="1640" height="590"/>
+<g id="mesh"><rect width="1640" height="590" fill="#102749" opacity=".16"/><rect width="1640" height="590" fill="url(#pixels)"/></g>
+<g id="labels" fill="#fff45e"></g><g id="trace"></g><g id="rows"></g>
+</svg>
+<figcaption><b>Fig. 2.</b> <span id="cap">CULane highway scene with illustrative prediction locations.</span></figcaption>
+</figure>
+</div>
+<section class="result reveal" data-from="4" aria-label="Reported runtimes from Qin and colleagues">
+<div class="take"><h2>Processing Time</h2>
+<p>The row-wise model took <mark>87% less time</mark><br>per frame than the segmentation model.</p></div>
+<div class="graph"><h3>Time per frame <span> &nbsp;·&nbsp; TuSimple test set &nbsp;·&nbsp; ResNet-18</span></h3>
+<div class="bar"><span>Segmentation</span><div class="track"><i class="rod" style="--w:470px"></i><b>25.3 ms</b></div></div>
+<div class="bar row"><span>Row-wise</span><div class="track"><i class="rod" style="--w:59.447px"></i><b>3.2 ms</b></div></div>
+<p class="cite">Source: <a href="https://www.ecva.net/papers/eccv_2020/papers_ECCV/papers/123690273.pdf#page=13" target="_blank" rel="noopener">Qin et al. (2020), Table 5</a>. Both models use deep learning.</p>
+</div></section>
+<footer><div><a href="https://doi.org/10.1109/TITS.2024.3524603" rel="noopener noreferrer" target="_blank">Bi et al. (2025)</a> &ensp;·&ensp; <a href="https://doi.org/10.1109/ACCESS.2023.3234442" rel="noopener noreferrer" target="_blank">Zakaria et al. (2023)</a> &ensp;·&ensp; <a href="https://doi.org/10.1007/978-3-030-58586-0_17" rel="noopener noreferrer" target="_blank">Qin et al. (2020)</a></div><nav aria-label="Slide 6 steps"><button type="button" aria-label="Traditional vision"></button><button type="button" aria-label="Pixel grid"></button><button type="button" aria-label="Row anchors"></button><button type="button" aria-label="Runtime comparison"></button></nav><span class="pg">06</span></footer></article>
+<article class="slide s7" role="group" aria-roledescription="slide" aria-labelledby="heading-7" data-page="7" data-step="1" data-total="4"><header><div class="topline"><h1 id="heading-7">The Speed–Accuracy Trade-off</h1><p>Major Findings</p></div><p class="thesis">Two comparisons from the same study show how design choices affect performance.</p></header>
+<div class="block duo comparison">
+<section><h2>Changing the Prediction Task</h2><p class="sub">TuSimple test set &nbsp;·&nbsp; ResNet-18</p>
+<table aria-label="Two prediction tasks on TuSimple"><thead><tr><th scope="col">Method</th><th scope="col">Time / frame</th><th scope="col"><span class="reveal" data-from="2">Accuracy</span></th></tr></thead>
+<tbody><tr><td>Segmentation</td><td>25.3 ms</td><td><span class="reveal" data-from="2">92.69%</span></td></tr>
+<tr><td>Row-wise</td><td><span class="carry"><mark>3.2 ms</mark></span></td><td><span class="reveal" data-from="2"><mark>95.87%</mark></span></td></tr></tbody></table>
+<p class="syn reveal" data-from="2"><strong>87% less time</strong> per frame<br><strong>3.18 percentage points</strong> higher accuracy</p></section>
+<section class="reveal" data-from="3"><h2>Changing the Network Backbone</h2><p class="sub">CULane test set &nbsp;·&nbsp; Row-wise detection &nbsp;·&nbsp; IoU = 0.5</p>
+<table aria-label="Two network backbones on CULane"><thead><tr><th scope="col">Backbone</th><th scope="col">Frames / s</th><th scope="col">F1 score</th></tr></thead>
+<tbody><tr><td>ResNet-18</td><td><mark>322.5</mark></td><td>68.4</td></tr>
+<tr><td>ResNet-34</td><td>175.4</td><td><mark>72.3</mark></td></tr></tbody></table>
+<p class="syn"><strong>45.6% fewer frames</strong> per second<br><strong>3.9 points</strong> higher F1</p></section>
+</div>
+<section class="block synthesis under reveal" data-from="4"><h2>The speed–accuracy trade-off is not inevitable.</h2>
+<p>A deeper network traded speed for accuracy. Changing the prediction task improved both.</p></section><footer><div><a href="https://www.ecva.net/papers/eccv_2020/papers_ECCV/papers/123690273.pdf#page=13" rel="noopener noreferrer" target="_blank">Qin et al. (2020), Tables 5 and 6</a> &ensp;·&ensp; Each comparison uses its own dataset and metric.</div><nav aria-label="Slide 7 steps"><button type="button" aria-label="TuSimple runtime"></button><button type="button" aria-label="TuSimple accuracy"></button><button type="button" aria-label="CULane backbone comparison"></button><button type="button" aria-label="Synthesis"></button></nav><span class="pg">07</span></footer></article>
+<article class="slide s8" role="group" aria-roledescription="slide" aria-labelledby="heading-8" data-page="8" data-step="1" data-total="3"><header><div class="topline"><h1 id="heading-8">Robustness under Challenging Conditions</h1><p>Major Findings</p></div><p class="thesis">The same detector performs differently as road conditions change.</p></header>
+<div class="block images">
+<figure><svg viewBox="0 0 1640 590" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CULane highway view with three annotated lane boundaries"><image href="assets/image-01.jpg" width="1640" height="590"/><g ><polyline pathLength="1" points="698.894,400 660.199,410 622.471,420 584.744,430 546.049,440 508.236,450 469.541,460 431.813,470 393.118,480 355.391,490 316.696,500 278.883,510 240.189,520 202.461,530 164.733,540 126.038,550 88.3107,560 49.974,570 11.6085,580" fill="none" stroke="#ff6056" stroke-width="9" opacity=".95" stroke-linecap="round" stroke-linejoin="round"/><polyline pathLength="1" points="739.507,400 729.928,410 721.033,420 711.454,430 701.875,440 692.911,450 683.332,460 673.754,470 664.859,480 655.28,490 645.701,500 636.737,510 627.158,520 617.579,530 608,540 599.105,550 589.526,560 580.222,570 570.508,580" fill="none" stroke="#5fff82" stroke-width="9" opacity=".95" stroke-linecap="round" stroke-linejoin="round"/><polyline pathLength="1" points="782.475,400 803.22,410 823.965,420 844.711,430 866.358,440 887.142,450 907.888,460 928.633,470 949.379,480 970.124,490 991.771,500 1012.55,510 1033.29,520 1054.04,530 1074.78,540 1095.52,550 1116.27,560 1137.22,570 1158.34,580" fill="none" stroke="#ffe446" stroke-width="9" opacity=".95" stroke-linecap="round" stroke-linejoin="round"/></g></svg><figcaption>Clear markings</figcaption></figure>
+<figure><img draggable="false" src="assets/image-05.png" alt="A car between two large buses that obscure lane markings."><figcaption>Crowded traffic</figcaption></figure>
+<figure><img draggable="false" src="assets/image-06.png" alt="A highway at night with strong oncoming headlights."><figcaption>Night driving</figcaption></figure>
+</div>
+<div class="block bottom under">
+<section class="scores reveal" data-from="2"><h2>CULane F1 Scores<span>Row-wise ResNet-34 &nbsp;·&nbsp; IoU = 0.5</span></h2><div class="score"><span>Normal</span><div class="field"><i aria-hidden="true" style="--value:90.7%;--lag:0.000s"></i></div><b>90.7</b></div><div class="score"><span>Crowded</span><div class="field"><i aria-hidden="true" style="--value:70.2%;--lag:0.085s"></i></div><b>70.2</b></div><div class="score"><span>Night</span><div class="field"><i aria-hidden="true" style="--value:66.7%;--lag:0.170s"></i></div><b>66.7</b></div><div class="score"><span>Glare</span><div class="field"><i aria-hidden="true" style="--value:59.5%;--lag:0.255s"></i></div><b>59.5</b></div><p class="mini">F1 scale: 0–100. “Glare” denotes the Dazzlelight category.</p></section>
+<section class="boundary reveal" data-from="3"><h2>Limits of the Evidence</h2>
+<p>Occlusion can hide the edges that traditional detectors need. A learned model can use surrounding context.</p>
+<p>Crowded scenes can also differ in lighting and road layout. Their scores cannot isolate the effect of <mark>occlusion</mark>.</p></section>
+</div><footer><div><a href="https://www.ecva.net/papers/eccv_2020/papers_ECCV/papers/123690273.pdf#page=13" rel="noopener noreferrer" target="_blank">Qin et al. (2020), Fig. 1 and Table 6</a> &ensp;·&ensp; <a href="https://doi.org/10.1109/TITS.2024.3524603" rel="noopener noreferrer" target="_blank">Bi et al. (2025)</a> &ensp;·&ensp; Images: CULane dataset.</div><nav aria-label="Slide 8 steps"><button type="button" aria-label="Road conditions"></button><button type="button" aria-label="Condition scores"></button><button type="button" aria-label="What the evidence does not establish"></button></nav><span class="pg">08</span></footer></article>
+<article class="slide s9" role="group" aria-roledescription="slide" aria-labelledby="heading-9" data-page="9" data-step="1" data-total="4"><header><div class="topline"><h1 id="heading-9">Implications for Algorithm Selection</h1><p>Discussion</p></div><p class="thesis">The choice of detector depends on the task, the road and the available hardware.</p></header>
+<div class="block factors">
+<section><h2>Required Detail</h2><p>Approximate lane boundaries<br>or individual markings</p></section>
+<section><h2>Driving Conditions</h2><p>Visibility, traffic, occlusion<br>and lighting</p></section>
+<section><h2>Computing Resources</h2><p>Target device and maximum<br>time per frame</p></section>
+</div>
+<section class="block options reveal" data-from="2">
+<table aria-label="Possible starting points for evaluating lane detectors"><thead><tr><th scope="col">Application Requirements</th><th scope="col">Candidate to Test</th><th scope="col">What to Check</th></tr></thead>
+<tbody><tr><td>Clear markings, approximate positions<br>and limited computing power</td><td>Traditional vision</td><td>Boundary accuracy and<br>time per frame</td></tr>
+<tr class="reveal" data-from="3"><td>Fine detail or frequent occlusion</td><td>Deep learning</td><td>Accuracy on difficult scenes</td></tr>
+<tr class="reveal" data-from="4"><td>Complex scenes and limited<br>computing power</td><td>Lightweight neural model</td><td>Timing on the target device,<br>then accuracy and robustness</td></tr></tbody></table>
+</section><footer><div>Synthesis of <a href="https://doi.org/10.1007/s11390-020-0476-4" rel="noopener noreferrer" target="_blank">Liang et al. (2020)</a> &ensp;·&ensp; <a href="https://doi.org/10.1007/978-3-030-58586-0_17" rel="noopener noreferrer" target="_blank">Qin et al. (2020)</a> &ensp;·&ensp; <a href="https://doi.org/10.1109/TITS.2024.3524603" rel="noopener noreferrer" target="_blank">Bi et al. (2025)</a> &ensp;·&ensp; <a href="https://doi.org/10.1016/j.neucom.2025.130795" rel="noopener noreferrer" target="_blank">Luo et al. (2025)</a></div><nav aria-label="Slide 9 steps"><button type="button" aria-label="Selection criteria"></button><button type="button" aria-label="Clear markings, limited compute"></button><button type="button" aria-label="Fine detail or complex scenes"></button><button type="button" aria-label="Complex scenes and limited compute"></button></nav><span class="pg">09</span></footer></article>
+<article class="slide s10" role="group" aria-roledescription="slide" aria-labelledby="heading-10" data-page="10" data-step="1" data-total="3"><header><div class="topline"><h1 id="heading-10">Conclusions and Limitations</h1><p>Conclusion</p></div><p class="thesis">A faster detector can also be more accurate.</p></header>
+<div class="block answers">
+<section><h2>Main Findings</h2><div><p>The row-wise detector was faster and more accurate on TuSimple. On CULane, a deeper network improved F1 but reduced speed.</p>
+<p class="line2"><strong>Selection criteria:</strong> required detail, driving conditions and computing resources.</p></div></section>
+<section class="under reveal" data-from="2"><h2>Limitations</h2><div><p>Hardware, datasets and metrics vary across studies. The reviewed results offer little direct evidence at matched levels of occlusion.</p></div></section>
+<section class="under reveal" data-from="3"><h2>Future Research</h2><div><p>Compare a traditional detector and a lightweight neural model on the <mark>same CULane frames</mark> and hardware.</p><p class="line2">Vary the degree of occlusion and measure both F1 and time per frame.</p></div></section></div><footer><div><a href="https://doi.org/10.1007/s11390-020-0476-4" rel="noopener noreferrer" target="_blank">Liang et al. (2020)</a> &ensp;·&ensp; <a href="https://doi.org/10.1007/978-3-030-58586-0_17" rel="noopener noreferrer" target="_blank">Qin et al. (2020)</a> &ensp;·&ensp; <a href="https://doi.org/10.1109/TITS.2024.3524603" rel="noopener noreferrer" target="_blank">Bi et al. (2025)</a></div><nav aria-label="Slide 10 steps"><button type="button" aria-label="Main findings"></button><button type="button" aria-label="Limitations"></button><button type="button" aria-label="Next experiment"></button></nav><span class="pg">10</span></footer></article>
+<article class="slide s11" role="group" aria-roledescription="slide" aria-labelledby="heading-11" data-page="11" data-step="1" data-total="1"><header><div class="topline"><h1 id="heading-11">References</h1></div></header><div class="block references"><section class="ref"><h2><a href="https://doi.org/10.1109/TITS.2024.3524603" rel="noopener noreferrer" target="_blank">Bi et al. (2025)</a></h2><div><p>Lane detection for autonomous driving: Comprehensive reviews, current challenges, and future predictions.</p><em>IEEE Transactions on Intelligent Transportation Systems &nbsp;·&nbsp; <a href="https://doi.org/10.1109/TITS.2024.3524603" rel="noopener noreferrer" target="_blank">doi:10.1109/TITS.2024.3524603</a></em></div></section><section class="ref"><h2><a href="https://doi.org/10.1016/j.cogr.2023.05.004" rel="noopener noreferrer" target="_blank">Hao et al. (2023)</a></h2><div><p>Review on lane detection and related methods.</p><em>Cognitive Robotics &nbsp;·&nbsp; <a href="https://doi.org/10.1016/j.cogr.2023.05.004" rel="noopener noreferrer" target="_blank">doi:10.1016/j.cogr.2023.05.004</a></em></div></section><section class="ref"><h2><a href="https://doi.org/10.1007/s11390-020-0476-4" rel="noopener noreferrer" target="_blank">Liang et al. (2020)</a></h2><div><p>Lane detection: A survey with new results.</p><em>Journal of Computer Science and Technology &nbsp;·&nbsp; <a href="https://doi.org/10.1007/s11390-020-0476-4" rel="noopener noreferrer" target="_blank">doi:10.1007/s11390-020-0476-4</a></em></div></section><section class="ref"><h2><a href="https://doi.org/10.1016/j.neucom.2025.130795" rel="noopener noreferrer" target="_blank">Luo et al. (2025)</a></h2><div><p>Deep learning-based lane detection for intelligent driving: A comprehensive survey of methods, datasets, challenges and outlooks.</p><em>Neurocomputing &nbsp;·&nbsp; <a href="https://doi.org/10.1016/j.neucom.2025.130795" rel="noopener noreferrer" target="_blank">doi:10.1016/j.neucom.2025.130795</a></em></div></section><section class="ref"><h2><a href="https://doi.org/10.1007/978-3-030-58586-0_17" rel="noopener noreferrer" target="_blank">Qin et al. (2020)</a></h2><div><p>Ultra Fast Structure-aware Deep Lane Detection.</p><em>European Conference on Computer Vision &nbsp;·&nbsp; <a href="https://doi.org/10.1007/978-3-030-58586-0_17" rel="noopener noreferrer" target="_blank">doi:10.1007/978-3-030-58586-0_17</a></em></div></section><section class="ref"><h2><a href="https://doi.org/10.1109/ACCESS.2023.3234442" rel="noopener noreferrer" target="_blank">Zakaria et al. (2023)</a></h2><div><p>Lane detection in autonomous vehicles: A systematic review.</p><em>IEEE Access &nbsp;·&nbsp; <a href="https://doi.org/10.1109/ACCESS.2023.3234442" rel="noopener noreferrer" target="_blank">doi:10.1109/ACCESS.2023.3234442</a></em></div></section></div><footer><div></div><span class="pg">11</span></footer></article></main>
+<aside id="page-browser" aria-label="Slide browser">
+<button id="page-browser-toggle" type="button" aria-label="Show slide thumbnails" aria-controls="page-browser-list" aria-expanded="false"><svg viewBox="0 0 8 11" aria-hidden="true"><path d="M7.5 0.5 0.5 5.5 7.5 10.5Z" fill="currentColor"/></svg></button>
+<div id="page-browser-list" role="group" aria-label="Slides" inert><button type="button" class="pb-card" data-page="0" aria-label="Slide 1"><span class="pb-no" aria-hidden="true">01</span><img alt="" draggable="false" width="640" height="360" src="assets/thumb-01.jpg"></button><button type="button" class="pb-card" data-page="1" aria-label="Slide 2"><span class="pb-no" aria-hidden="true">02</span><img alt="" draggable="false" width="640" height="360" src="assets/thumb-02.jpg"></button><button type="button" class="pb-card" data-page="2" aria-label="Slide 3"><span class="pb-no" aria-hidden="true">03</span><img alt="" draggable="false" width="640" height="360" src="assets/thumb-03.jpg"></button><button type="button" class="pb-card" data-page="3" aria-label="Slide 4"><span class="pb-no" aria-hidden="true">04</span><img alt="" draggable="false" width="640" height="360" src="assets/thumb-04.jpg"></button><button type="button" class="pb-card" data-page="4" aria-label="Slide 5"><span class="pb-no" aria-hidden="true">05</span><img alt="" draggable="false" width="640" height="360" src="assets/thumb-05.jpg"></button><button type="button" class="pb-card" data-page="5" aria-label="Slide 6"><span class="pb-no" aria-hidden="true">06</span><img alt="" draggable="false" width="640" height="360" src="assets/thumb-06.jpg"></button><button type="button" class="pb-card" data-page="6" aria-label="Slide 7"><span class="pb-no" aria-hidden="true">07</span><img alt="" draggable="false" width="640" height="360" src="assets/thumb-07.jpg"></button><button type="button" class="pb-card" data-page="7" aria-label="Slide 8"><span class="pb-no" aria-hidden="true">08</span><img alt="" draggable="false" width="640" height="360" src="assets/thumb-08.jpg"></button><button type="button" class="pb-card" data-page="8" aria-label="Slide 9"><span class="pb-no" aria-hidden="true">09</span><img alt="" draggable="false" width="640" height="360" src="assets/thumb-09.jpg"></button><button type="button" class="pb-card" data-page="9" aria-label="Slide 10"><span class="pb-no" aria-hidden="true">10</span><img alt="" draggable="false" width="640" height="360" src="assets/thumb-10.jpg"></button><button type="button" class="pb-card" data-page="10" aria-label="Slide 11"><span class="pb-no" aria-hidden="true">11</span><img alt="" draggable="false" width="640" height="360" src="assets/thumb-11.jpg"></button></div></aside>
+<script>const byId=id=>document.getElementById(id);
+const lanes=[[[736.622,390],[698.894,400],[660.199,410],[622.471,420],[584.744,430],[546.049,440],[508.236,450],[469.541,460],[431.813,470],[393.118,480],[355.391,490],[316.696,500],[278.883,510],[240.189,520],[202.461,530],[164.733,540],[126.038,550],[88.3107,560],[49.974,570],[11.6085,580],[-26.6492,590]],[[749.086,390],[739.507,400],[729.928,410],[721.033,420],[711.454,430],[701.875,440],[692.911,450],[683.332,460],[673.754,470],[664.859,480],[655.28,490],[645.701,500],[636.737,510],[627.158,520],[617.579,530],[608,540],[599.105,550],[589.526,560],[580.222,570],[570.508,580],[562.298,590]],[[761.73,390],[782.475,400],[803.22,410],[823.965,420],[844.711,430],[866.358,440],[887.142,450],[907.888,460],[928.633,470],[949.379,480],[970.124,490],[991.771,500],[1012.55,510],[1033.29,520],[1054.04,530],[1074.78,540],[1095.52,550],[1116.27,560],[1137.22,570],[1158.34,580],[1177.28,590]]];
+const svg=(id,tag,attrs)=>{
+ const node=document.createElementNS('http://www.w3.org/2000/svg',tag);
+ for(const [key,val] of Object.entries(attrs))node.setAttribute(key,val);
+ byId(id).appendChild(node);
+};
+const xAt=(lane,y)=>{
+ const i=lane.findIndex(pt=>pt[1]>=y);
+ if(i===0)return lane[0][0];
+ if(i===-1)return lane[lane.length-1][0];
+ const [a,b]=lane[i-1],[c,d]=lane[i];
+ return a+(c-a)*(y-b)/(d-b);
+};
+for(const lane of lanes){
+ const cells=new Set();
+ for(let y=400;y<=560;y++){
+  let x=Math.floor(xAt(lane,y)/16)*16,yy=Math.floor(y/16)*16;
+  const key=x+','+yy;
+  if(!cells.has(key))svg('labels','rect',{x:x+1,y:yy+1,width:14,height:14});
+  cells.add(key);
+ }
+ svg('trace','path',{d:'M'+lane.filter(pt=>pt[1]>=400&&pt[1]<=560).map(pt=>pt.join(',')).join(' L'),pathLength:1});
+}
+[560,530,500,470,440,420,400].forEach((y,i)=>{
+ const style='--delay:'+(i*.078)+'s';
+ svg('rows','line',{x1:26,x2:1614,y1:y,y2:y,style});
+ for(const lane of lanes)svg('rows','circle',{cx:xAt(lane,y),cy:y,r:10,style});
+});
+
+const slides=[...document.querySelectorAll('.slide')];
+let current=0,step=1;
+const total=i=>Number(slides[i].dataset.total);
+function fit(){
+ document.documentElement.style.setProperty('--fit',String(Math.min(innerWidth/1600,innerHeight/900)))
+}
+function render(page,stage,update=true){
+ current=Math.min(slides.length-1,Math.max(0,page));
+ step=Math.min(total(current),Math.max(1,stage));
+ slides.forEach((s,i)=>{
+   s.classList.toggle('active',i===current);
+   s.setAttribute('aria-hidden',String(i!==current));
+ });
+ const s=slides[current];
+ s.dataset.step=String(step);
+ s.querySelectorAll('.reveal').forEach(el=>{
+   const visible=Number(el.dataset.from)<=step;
+   el.classList.toggle('shown',visible);
+   el.setAttribute('aria-hidden',String(!visible));
+ });
+ s.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-current',String(i+1===step)));
+ pbSync();
+ if(update)try{history.replaceState(null,'','#'+(current+1)+'/'+step)}catch(e){}
+}
+function readHash(){
+ const m=/^#([0-9]+)(?:[/:]([0-9]+))?$/.exec(location.hash);
+ render(m?Number(m[1])-1:0,m&&m[2]?Number(m[2]):1,false);
+}
+function go(dir){
+ if(dir===1){
+   if(step<total(current))render(current,step+1);
+   else if(current+1<slides.length)render(current+1,1);
+ }else{
+   if(step>1)render(current,step-1);
+   else if(current>0)render(current-1,total(current-1));
+ }
+}
+addEventListener('resize',fit);
+addEventListener('hashchange',readHash);
+document.addEventListener('keydown',e=>{
+ if(e.metaKey||e.ctrlKey||e.altKey||e.repeat)return;
+ const k=e.key.toLowerCase();
+ if(pb.classList.contains('open')&&k==='escape'){pbOpen(false);e.preventDefault();return;}
+ if(pb.contains(e.target)){
+   if(pbList.contains(e.target)&&['arrowdown','arrowup','home','end'].includes(k)){
+     const i=pbCards.indexOf(e.target);
+     const next=k==='home'?0:k==='end'?pbCards.length-1:Math.max(0,Math.min(pbCards.length-1,i+(k==='arrowdown'?1:-1)));
+     pbCards[next].focus();e.preventDefault();
+   }
+   if(pb.classList.contains('open')&&e.target===pbToggle&&k==='arrowdown'){pbCards[current].focus();e.preventDefault();}
+   if(pb.classList.contains('open')||e.target!==pbToggle||k===' '||k==='enter')return;
+ }
+ if(k==='home')render(0,1);
+ else if(k==='end')render(slides.length-1,1);
+ else if(['arrowright','arrowdown','pagedown',' ','enter'].includes(k)){
+  if(k==='enter'&&document.activeElement.matches('button,a'))return;
+  go(1);
+ }else if(['arrowleft','arrowup','pageup','backspace'].includes(k))go(-1);
+ else if(['1','2','3','4'].includes(k))render(current,Number(k));
+ else return;
+ e.preventDefault();
+});
+let down=null,swipedAt=-1000;
+document.addEventListener('touchstart',e=>{
+ if(e.touches.length===1&&!e.target.closest('a,nav,button,#page-browser'))down=[e.touches[0].clientX,e.touches[0].clientY];
+ else down=null;
+},{passive:true});
+document.addEventListener('touchend',e=>{
+ if(!down||e.touches.length)return;
+ const dx=e.changedTouches[0].clientX-down[0],dy=e.changedTouches[0].clientY-down[1];down=null;
+ if(Math.abs(dx)>42&&Math.abs(dx)>1.5*Math.abs(dy)){swipedAt=performance.now();go(dx<0?1:-1)}
+},{passive:true});
+document.addEventListener('touchcancel',()=>{down=null});
+document.addEventListener('click',e=>{
+ if(pb.contains(e.target))return;
+ if(pb.classList.contains('open')){pbOpen(false);return;}
+ if(e.target.closest('a')||performance.now()-swipedAt<400)return;
+ const button=e.target.closest('nav button');
+ if(button){render(current,[...button.parentNode.children].indexOf(button)+1);return;}
+ if(!e.target.closest('nav,footer'))go(1);
+});
+
+const pb=byId('page-browser'), pbToggle=byId('page-browser-toggle'), pbList=byId('page-browser-list');
+const pbCards=[...pbList.querySelectorAll('.pb-card')];
+function pbSync(){
+ pbCards.forEach((card,i)=>{
+  if(i===current)card.setAttribute('aria-current','page');
+  else card.removeAttribute('aria-current');
+ });
+}
+function pbOpen(on){
+ if(!on&&pbList.contains(document.activeElement))pbToggle.focus({preventScroll:true});
+ pbToggle.setAttribute('aria-expanded',String(on));
+ pbToggle.setAttribute('aria-label',on?'Hide slide thumbnails':'Show slide thumbnails');
+ pbList.inert=!on;
+ pb.classList.toggle('open',on);
+ if(on){
+   pbSync();
+   const card=pbCards[current];
+   const top=card.offsetTop, bottom=top+card.offsetHeight;
+   if(top<pbList.scrollTop)pbList.scrollTop=top-9;
+   else if(bottom>pbList.scrollTop+pbList.clientHeight)pbList.scrollTop=bottom-pbList.clientHeight+9;
+ }
+}
+pbToggle.addEventListener('click',()=>pbOpen(!pb.classList.contains('open')));
+pbList.addEventListener('click',e=>{
+ const card=e.target.closest('.pb-card');
+ if(card){render(Number(card.dataset.page),1);pbOpen(false);}
+});
+
+fit();readHash();
+</script></body></html>
